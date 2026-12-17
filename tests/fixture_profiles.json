@@ -1,0 +1,32 @@
+{
+  "_doc": "Account profiles. Paper is simulated. 'live_manual' is a planning profile only: the system never sends orders; the owner decides and enters trades himself. All limits are the owner-editable placeholders until he confirms them.",
+  "profiles": {
+    "paper_1000": {
+      "kind": "paper",
+      "starting_cash": 1000.0,
+      "max_premium_per_trade_pct": 10.0,
+      "max_open_premium_pct": 20.0,
+      "max_daily_loss_pct": 6.0,
+      "max_trades_per_day": 3,
+      "cooldown_after_losses": 2,
+      "contracts_whole_only": true,
+      "fee_per_contract": 0.65,
+      "_fee_status": "placeholder estimate, verify against broker fee schedule (L007)",
+      "_limits_status": "placeholder defaults proposed by Claude, not user-approved"
+    },
+    "live_manual_100": {
+      "kind": "live_manual",
+      "starting_cash": 100.0,
+      "max_premium_per_trade_pct": 50.0,
+      "max_open_premium_pct": 50.0,
+      "max_daily_loss_pct": 25.0,
+      "max_trades_per_day": 1,
+      "cooldown_after_losses": 1,
+      "contracts_whole_only": true,
+      "fee_per_contract": 0.65,
+      "_fee_status": "placeholder estimate, verify against broker fee schedule (L007)",
+      "settled_cash_only": true,
+      "_limits_status": "placeholder; live use only after the owner defines personal limits. No automated orders, ever."
+    }
+  }
+}

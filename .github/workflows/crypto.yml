@@ -1,0 +1,77 @@
+name: Crypto trend (paper)
+# Crypto trend paper experiment, approved 2026-12-13. Alpaca PAPER only; no live path.
+# Scheduled runs do work only when repository variable CRYPTO_ENABLED is 'true'. That same
+# variable lets the run mirror paper orders to Alpaca; manual runs without it are dry runs.
+# hourly-crypto-v1: hourly from 4 PM to 3 AM ET (owner decision, 2026-12-16), plus 8 AM (board) and 2 PM ET.
+# Each run also runs the hourly breakout (itl/crypto/hourly.py): buys only 4 PM-3 AM ET, sells all from 3 AM.
+# The ~8-9 AM ET run posts the trend board.
+# The wallet tracker (watch only) runs after it; the slow monthly wallet pick happens only on the
+# ~8-9 PM ET run or a manual run, so it never holds up the options scan in market hours.
+# GitHub's cron does not fire on this repo (found 2026-12-15), so timed runs are dispatched with
+# input auto=yes, which applies the same clock rules as a scheduled run.
+on:
+  schedule:
+    - cron: '5 1,7,13,19 * * *'
+  workflow_dispatch:
+    inputs:
+      auto:
+        description: 'yes = behave like a timed run (board only ~8-9 AM ET, wallet pick only ~7-9 PM ET). Used by the timed dispatcher; leave as no for a manual test.'
+        required: false
+        default: 'no'
+permissions:
+  contents: write
+concurrency:
+  group: research-scan   # never overlaps the options scan, so ledger commits don't collide
+  cancel-in-progress: false
+jobs:
+  crypto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30   # the monthly wallet pick (evening run only) can take ~15 minutes
+    steps:
+      - id: gate
+        run: |
+          ok=true
+          manual=false
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.auto }}" != "yes" ]; then manual=true; fi
+          if [ "$manual" = "false" ] && [ "${{ vars.CRYPTO_ENABLED }}" != "true" ]; then ok=false; fi
+          H=$(TZ=America/New_York date +%H)
+          board=false
+          if [ "$manual" = "true" ] || { [ $((10#$H)) -ge 8 ] && [ $((10#$H)) -le 9 ]; }; then board=true; fi
+          D=$(TZ=America/New_York date +%u)
+          pickok=false
+          # one evening slot only (8 PM hour), so hourly runs don't repeat the slow wallet pick
+          if [ "$manual" = "true" ] || [ $((10#$H)) -eq 20 ]; then pickok=true; fi
+          weekly=false
+          if [ "$board" = "true" ] && [ "$D" = "1" ]; then weekly=true; fi
+          echo "run=$ok" >> "$GITHUB_OUTPUT"
+          echo "pick=$pickok" >> "$GITHUB_OUTPUT"
+          echo "weekly=$weekly" >> "$GITHUB_OUTPUT"
+          echo "board=$board" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+      - name: Crypto trend run (paper only)
+        if: steps.gate.outputs.run == 'true'
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          CRYPTO_ENABLED: ${{ vars.CRYPTO_ENABLED }}
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: python run_crypto.py ${{ steps.gate.outputs.board == 'true' && '--board' || '' }}
+      - name: Rebuild site pages (no scanning)
+        if: steps.gate.outputs.run == 'true'
+        run: python -m tools.pages || true
+      - name: Save crypto ledger
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          git add site/*.html 2>/dev/null || true
+          git config user.name "trading-lab-bot"
+          git config user.email "actions@users.noreply.github.com"
+          for f in state/crypto_ledger.jsonl state/crypto_hourly_ledger.jsonl state/wallet_ledger.jsonl state/wallets.json site/crypto.html; do [ -f "$f" ] && git add "$f"; done
+          git diff --cached --quiet || git commit -m "Crypto run $(TZ=America/New_York date '+%Y-%m-%d %H:%M ET')"
+          git pull --rebase -q || true
+          git push

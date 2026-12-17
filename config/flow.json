@@ -1,0 +1,9 @@
+{
+  "_doc": "V1 M6 options-activity metric (itl/options/flow.py). Free chain data: no trade side, no sweep/block flags. Tags only; never qualifies, ranks or sizes anything. Thresholds are our hypotheses.",
+  "vol_oi_min": 2.0,
+  "min_volume": 100,
+  "min_premium": 25000,
+  "call_share_lean": 0.6,
+  "max_tag_lag_s": 3600,
+  "max_listed": 5
+}

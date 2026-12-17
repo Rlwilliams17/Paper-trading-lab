@@ -1,0 +1,97 @@
+name: Research scan
+# Free GitHub-hosted runs. Data comes from free public endpoints.
+# Paper orders: mirrored to the Alpaca PAPER account only when repository variable
+# PAPER_ORDERS_ENABLED is 'true' and the ALPACA_* secrets exist; otherwise dry-run logs only.
+# There is no live trading path.
+# Scheduled runs only do work when repository variable SCAN_ENABLED is 'true' (off by default).
+on:
+  schedule:
+    # Times are UTC; both EST and EDT slots are listed and the gate keeps the right one.
+    - cron: '0 13,14 * * 1-5'       # ~9:00 ET: premarket briefing
+    - cron: '50 13,14 * * 1-5'      # ~9:50 ET: opening range complete
+    - cron: '10,30,50 14-20 * * 1-5' # paper loop every 20 min to ~3:50 PM ET in EST and EDT (paper trades all day); flatten after 3:40
+    - cron: '25 20,21 * * 1-5'      # ~16:25 ET: end-of-day replay and review
+  workflow_dispatch:
+    inputs:
+      tickers:
+        description: 'Comma-separated tickers (blank = watchlist)'
+        required: false
+      rank:
+        description: 'Re-run the opportunity screen even if one exists for today (yes or no)'
+        required: false
+        default: 'no'
+permissions:
+  contents: write
+concurrency:
+  group: research-scan
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - id: gate
+        run: |
+          H=$(TZ=America/New_York date +%H); M=$(TZ=America/New_York date +%M)
+          ok=true
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            [ "${{ vars.SCAN_ENABLED }}" = "true" ] || ok=false
+            T=$((10#$H * 60 + 10#$M))
+            # keep: 9:00-9:09 premarket, 9:45-15:55 paper loop, 16:20-16:40 end of day
+            if ! { [ $T -ge 540 ] && [ $T -lt 550 ]; } && ! { [ $T -ge 585 ] && [ $T -le 955 ]; } && ! { [ $T -ge 980 ] && [ $T -le 1000 ]; }; then ok=false; fi
+          fi
+          echo "run=$ok" >> "$GITHUB_OUTPUT"
+          # Slack extras by Eastern time, not by trigger: GitHub cron rarely fires on this repo,
+          # so most runs arrive as dispatches from the backup scheduled tasks.
+          T=$((10#$H * 60 + 10#$M)); extra=""
+          [ $T -lt 570 ] && extra="--briefing"            # before 9:30: morning game plan
+          [ $T -ge 940 ] && extra="$extra --scorecard"    # 15:40 or later: after-flatten scorecard
+          echo "notify_extra=$extra" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+      - name: Tests (premarket, end of day and manual runs only, to save Actions minutes)
+        if: steps.gate.outputs.run == 'true' && (github.event_name != 'schedule' || github.event.schedule == '0 13,14 * * 1-5' || github.event.schedule == '25 20,21 * * 1-5')
+        run: python -m unittest discover -s tests -t .
+      - name: Mark ledger position (for notifications)
+        if: steps.gate.outputs.run == 'true'
+        run: echo "LEDGER_START=$( [ -f state/ledger.jsonl ] && wc -l < state/ledger.jsonl || echo 0 )" >> "$GITHUB_ENV"
+      - name: Scan (research, paper orders only)
+        if: steps.gate.outputs.run == 'true'
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          PAPER_ORDERS_ENABLED: ${{ vars.PAPER_ORDERS_ENABLED }}
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}  # "Name email" for SEC EDGAR (optional; insider step skips without it)
+        run: python run_scan.py --briefing --tickers "${{ github.event.inputs.tickers }}" ${{ github.event.inputs.rank == 'yes' && '--rank' || '' }}
+      - name: Slack notifications (entries, exits, problems; digest before 9:30 ET; scorecard from 3:40 PM ET)
+        if: steps.gate.outputs.run == 'true'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: python -m tools.notify --since-line "$LEDGER_START" ${{ steps.gate.outputs.notify_extra }}
+      - name: Save ledger and dashboard
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          git config user.name "trading-lab-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state/ledger.jsonl state/last_health.json state/opportunities.json site/*.html site/briefing.txt
+          git add state/performance.json state/performance.md 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "Scan $(TZ=America/New_York date '+%Y-%m-%d %H:%M ET')"
+          git pull --rebase -q || true
+          git push
+      - name: Trigger Vercel redeploy (optional fallback)
+        if: steps.gate.outputs.run == 'true'
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$VERCEL_DEPLOY_HOOK" ]; then curl -fsS -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null; else echo "No deploy hook set; relying on Vercel Git integration."; fi
+      - uses: actions/upload-artifact@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          name: dashboard-${{ github.run_id }}
+          path: site/*.html
+          retention-days: 14

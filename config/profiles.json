@@ -1,0 +1,49 @@
+{
+  "_doc": "Account profiles. Paper is simulated. 'live_manual' is a planning profile only: the system never sends orders; the owner decides and enters trades himself. All limits are the owner-editable placeholders until he confirms them. Profiles with enabled=false get no fills.",
+  "profiles": {
+    "paper_research": {
+      "kind": "paper",
+      "enabled": true,
+      "starting_cash": 100000.0,
+      "position_usd": 1000.0,
+      "max_premium_per_trade_pct": null,
+      "max_open_premium_pct": null,
+      "max_daily_loss_pct": null,
+      "max_trades_per_day": null,
+      "cooldown_after_losses": null,
+      "auto_pause": false,
+      "contracts_whole_only": true,
+      "fee_per_contract": 0.65,
+      "_fee_status": "placeholder estimate, verify against broker fee schedule (L007)",
+      "_limits_status": "Paper research environment (owner decision, 2026-12-15): goal is active execution, experimentation and education. Basis = the $100,000 Alpaca paper balance. No daily trade count, no concurrent-position cap, no daily loss stop, no loss-streak cooldown, no auto-pause. Every trade uses the same fixed size (position_usd premium incl. fees, whole contracts, never above 10% of open interest) so strategies stay comparable. Kept: strategy entry/stop/exit rules, liquidity filters, one order per ticker+direction opportunity, limit orders only, entries 9:45 AM-3 PM ET, flatten 3:40 PM, no overnight options, paper only. The live account is a separate profile and unaffected."
+    },
+    "paper_2500": {
+      "kind": "paper",
+      "starting_cash": 2500.0,
+      "max_premium_per_trade_pct": 10.0,
+      "max_open_premium_pct": 20.0,
+      "max_daily_loss_pct": 20.0,
+      "max_trades_per_day": 5,
+      "cooldown_after_losses": 3,
+      "contracts_whole_only": true,
+      "fee_per_contract": 0.65,
+      "_fee_status": "placeholder estimate, verify against broker fee schedule (L007)",
+      "_limits_status": "RETIRED 2026-12-15 by the owner's paper research direction (replaced by paper_research). Kept for history: $250 per trade, 5 a day, 2 open, stop after 3 losses or 20% down.",
+      "enabled": false
+    },
+    "live_manual_150": {
+      "kind": "live_manual",
+      "starting_cash": 150.0,
+      "max_premium_per_trade_pct": 25.0,
+      "max_open_premium_pct": 25.0,
+      "max_daily_loss_pct": 10.0,
+      "max_trades_per_day": 1,
+      "cooldown_after_losses": 1,
+      "contracts_whole_only": true,
+      "fee_per_contract": 0.65,
+      "_fee_status": "placeholder estimate, verify against broker fee schedule (L007)",
+      "settled_cash_only": true,
+      "_limits_status": "The owner set the live limit to $150 (2026-11-30). Caps chosen by Claude, conservative; adjust anytime. One contract, premium at most 25% = $37.50, one trade a day, no size increase until 20+ paper trades show positive expectancy. Manual only; the system never sends orders."
+    }
+  }
+}

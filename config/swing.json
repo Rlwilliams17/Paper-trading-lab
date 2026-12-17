@@ -1,0 +1,28 @@
+{
+  "_doc": "V1 M5 swing layer (itl/swing.py). SHADOW ONLY: never sent to Alpaca; multi-day option holds would break the no-overnight-options rule, so outcomes are underlying R or % moves. Every threshold is our hypothesis, not a class rule. Signals before forward_from are 'replay' research and never count toward validation.",
+  "execution": "shadow",
+  "forward_from": "2026-12-15",
+  "pivot": 2,
+  "rr": 2.0,
+  "max_hold": 10,
+  "div_window": 40,
+  "rsi": 14,
+  "support_atr": 1.0,
+  "div_trigger_bars": 5,
+  "hedge_tickers": [
+    "SPY",
+    "QQQ",
+    "IWM"
+  ],
+  "squeeze_lookback": 120,
+  "squeeze_days": 5,
+  "leaps_touch_pct": 1.0,
+  "replay_days": 120,
+  "provenance": {
+    "daily_bos": "class BOS/CHoCH teaching applied to daily bars",
+    "bull_div_support": "class divergence-at-support idea",
+    "hedge_watch": "class bearish hedge puts idea",
+    "vol_squeeze": "Long strangle / straddle Playbook row",
+    "leaps_watch": "LEAPS Playbook row"
+  }
+}

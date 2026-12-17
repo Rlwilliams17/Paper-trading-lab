@@ -1,0 +1,12 @@
+{
+  "_doc": "V1 M2 context-layer thresholds. All are Claude's hypotheses (2026-12-15), not instructor rules; they only tag setups and never decide qualification.",
+  "rvol_high": 1.5,
+  "rvol_lookback_sessions": 10,
+  "rsi_len": 14,
+  "roc_bars": 12,
+  "fib_tolerance_pct": 0.25,
+  "fib_lookback_days": 20,
+  "hourly_rvol_min": 2.0,
+  "vix_elevated": 20.0,
+  "vix_high": 30.0
+}

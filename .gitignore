@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+state/cache/
+state/demo_ledger.jsonl
+site/demo.html
+.DS_Store

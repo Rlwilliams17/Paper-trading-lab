@@ -1,0 +1,42 @@
+{
+  "_doc": "Example trader profile: goals, limits and trading time. Edit to fit your own situation. 'TBD' values never filter.",
+  "goals": [
+    "Paper trade every setup before risking real money",
+    "No size increase until 20 or more paper trades show positive expectancy"
+  ],
+  "limits": {
+    "works_full_time": true,
+    "paper_account_usd": 2500,
+    "live_account_usd": 150,
+    "live_trading": "manual only, after paper results and risk settings are agreed",
+    "max_trades_per_day": "paper research: no cap at fixed size; live 1, one position at a time",
+    "max_loss_per_trade_usd": "paper research: fixed premium per trade; live one contract, premium at most $37.50",
+    "risk_tolerance": "conservative",
+    "hold_overnight": false,
+    "avoid": [
+      "holding options through earnings",
+      "entries without a defined invalidation",
+      "chasing after the 3:00 PM ET cutoff"
+    ],
+    "daily_stop": "paper: stop after 3 losses or 20% down; live: stop after 2 losses or 10% down",
+    "close_all_by_et": "15:45"
+  },
+  "time": {
+    "trading_windows_et": [
+      {
+        "start": "09:45",
+        "end": "11:00",
+        "label": "after the 15-minute opening range"
+      }
+    ],
+    "premarket_digest_et": "09:00",
+    "end_of_day_review_et": "16:30",
+    "alerts": "premarket digest, few research alerts, end-of-day review; no constant pings",
+    "paper_window_et": {
+      "start": "09:45",
+      "end": "15:00",
+      "note": "Paper engine trades all day to collect evidence"
+    }
+  },
+  "teachings_note": "Setups come from the channel's teachings in the Airtable Strategy Playbook. They are hypotheses until our own paper record says otherwise."
+}

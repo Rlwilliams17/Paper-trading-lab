@@ -1,0 +1,54 @@
+name: Daily summary
+# Plain-English summaries for the owner, friends and family (the owner asked 2026-12-16). Paper money only.
+#   stocks: after the close, weekdays ~4:20 PM ET (options paper day + swing stock trades)
+#   crypto: after the overnight crypto session, ~3:10 AM ET (last 24 hours)
+# Posts to Slack, saves state/summaries.jsonl and rebuilds the home page site/index.html.
+# GitHub's cron rarely fires on this repo, so the timed runs are dispatched by scheduled tasks;
+# the schedule below is only a backup. A run takes well under a minute.
+on:
+  schedule:
+    - cron: '20 21 * * 1-5'   # 4:20 PM EST (5:20 PM EDT)
+    - cron: '10 8 * * *'      # 3:10 AM EST
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'stocks, crypto, or pages (pages = rebuild the site only, no Slack post); blank = pick by Eastern time'
+        required: false
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: research-scan   # never overlaps the scan or crypto runs, so commits don't collide
+  cancel-in-progress: false
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: pick
+        run: |
+          k="${{ github.event.inputs.kind }}"
+          if [ -z "$k" ]; then
+            H=$(TZ=America/New_York date +%H)
+            if [ $((10#$H)) -ge 12 ]; then k=stocks; else k=crypto; fi
+          fi
+          echo "kind=$k" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and post the summary
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        if: steps.pick.outputs.kind != 'pages'
+        run: python -m tools.summary --kind ${{ steps.pick.outputs.kind }}
+      - name: Rebuild every site page
+        run: python -m tools.pages
+      - name: Save
+        run: |
+          git config user.name "trading-lab-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state/summaries.jsonl site/*.html
+          git diff --cached --quiet || git commit -m "Summary ${{ steps.pick.outputs.kind }} $(TZ=America/New_York date '+%Y-%m-%d %H:%M ET')"
+          git pull --rebase -q || true
+          git push

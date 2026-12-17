@@ -1,0 +1,204 @@
+{
+ "_doc": "Strategy registry. 'source' params come from instructor material; 'experimental' params are our own choices and must be tested. Add a strategy by adding an entry plus a scanner module; tuning never needs code changes.",
+ "version": 1,
+ "strategies": {
+  "orb": {
+   "enabled": true,
+   "airtable_playbook": [
+    null,
+    null,
+    null
+   ],
+   "module": "itl.scanners.orb",
+   "variants": [
+    "plain",
+    "bounce",
+    "reject"
+   ],
+   "params": {
+    "range_minutes": 15,
+    "require_volume_gt_prev": true,
+    "min_r": 2.0,
+    "touch_tolerance_pct": 0.05,
+    "entry_cutoff_et": "15:00"
+   },
+   "provenance": {
+    "range_minutes": "source",
+    "require_volume_gt_prev": "source (strict >)",
+    "min_r": "source preference with exceptions",
+    "touch_tolerance_pct": "experimental",
+    "entry_cutoff_et": "experimental"
+   },
+   "teachings": [
+    {
+     "rule": "same confirmation and scaling as X2; a double breakdown plus ORB is the strongest short",
+     "status": "noted, not coded",
+     "source": "trading education material (rules paraphrased)"
+    }
+   ]
+  },
+  "x2": {
+   "enabled": true,
+   "airtable_playbook": [
+    null
+   ],
+   "module": "itl.scanners.x2",
+   "params": {
+    "variant_name": "base",
+    "reference_kinds_long": [
+     "prior_day_high",
+     "premarket_high"
+    ],
+    "reference_kinds_short": [
+     "prior_day_low",
+     "premarket_low"
+    ],
+    "min_base_bars": 2,
+    "base_tolerance_pct": 0.05,
+    "volume_baseline": "prev_bar",
+    "min_r": 1.5,
+    "entry_cutoff_et": "15:00"
+   },
+   "provenance": {
+    "reference_kinds_long": "source (usually prior-day high)",
+    "min_base_bars": "experimental",
+    "base_tolerance_pct": "experimental",
+    "volume_baseline": "experimental (source says rising volume)",
+    "min_r": "experimental",
+    "entry_cutoff_et": "experimental"
+   },
+   "teachings": [
+    {
+     "rule": "confirm with a 5m close above the level on volume above the prior candle",
+     "status": "implemented (close trigger, volume > prev bar)",
+     "source": "trading education material (rules paraphrased)"
+    },
+    {
+     "rule": "scale in about 60% at the breakout close, rest at the half-mark of the breakout candle, stop below its low",
+     "status": "matches staged entry variant 60_40",
+     "source": "trading education material (rules paraphrased)"
+    },
+    {
+     "rule": "hold while price does not close below the 8 EMA",
+     "status": "backlog: EMA runner exits",
+     "source": "trading education material (rules paraphrased)"
+    },
+    {
+     "rule": "lower highs = selling market, higher lows = holding market",
+     "status": "noted, not coded",
+     "source": "trading education material (rules paraphrased)"
+    }
+   ]
+  },
+  "sweep": {
+   "enabled": true,
+   "execution": "paper",
+   "airtable_playbook": [
+    null
+   ],
+   "module": "itl.scanners.sweep",
+   "params": {
+    "pierce_tolerance_pct": 0.02,
+    "reclaim_bars": 3,
+    "min_base_bars": 2,
+    "require_volume_gt_prev": true,
+    "cluster_tolerance_pct": 0.15,
+    "min_r": 1.5,
+    "entry_cutoff_et": "15:00"
+   },
+   "provenance": {
+    "pierce_tolerance_pct": "experimental",
+    "reclaim_bars": "experimental",
+    "min_base_bars": "experimental (source: base)",
+    "require_volume_gt_prev": "source prefers rising volume",
+    "cluster_tolerance_pct": "experimental",
+    "min_r": "experimental",
+    "entry_cutoff_et": "experimental"
+   },
+   "_note": "V1 M3 (2026-12-15): price sweep, not options flow. Paper orders since 0.19.0 (owner decision, 2026-12-15); also shadow-tested."
+  },
+  "retest": {
+   "enabled": true,
+   "execution": "paper",
+   "airtable_playbook": [
+    null
+   ],
+   "module": "itl.scanners.retest",
+   "params": {
+    "tolerance_pct": 0.05,
+    "retest_bars": 6,
+    "trigger_bars": 6,
+    "require_volume_gt_prev": true,
+    "min_r": 1.5,
+    "entry_cutoff_et": "15:00"
+   },
+   "provenance": {
+    "tolerance_pct": "experimental",
+    "retest_bars": "experimental",
+    "trigger_bars": "experimental",
+    "require_volume_gt_prev": "experimental",
+    "min_r": "experimental",
+    "entry_cutoff_et": "experimental"
+   },
+   "_note": "V1 M3: our own rule (lesson never collected). Paper orders since 0.19.0 (owner decision, 2026-12-15); also shadow-tested."
+  },
+  "choch": {
+   "enabled": true,
+   "execution": "paper",
+   "airtable_playbook": [
+    null
+   ],
+   "module": "itl.scanners.choch",
+   "params": {
+    "pivot_left": 2,
+    "pivot_right": 2,
+    "htf_tolerance_pct": 0.3,
+    "require_volume_gt_prev": false,
+    "min_r": 1.5,
+    "entry_cutoff_et": "15:00"
+   },
+   "provenance": {
+    "pivot_left": "experimental",
+    "pivot_right": "experimental",
+    "htf_tolerance_pct": "experimental",
+    "require_volume_gt_prev": "source: preferred, not mandatory",
+    "min_r": "experimental (source ~1.5R)",
+    "entry_cutoff_et": "experimental"
+   },
+   "_note": "V1 M3: intraday CHoCH. Paper orders since 0.19.0 (owner decision, 2026-12-15); also shadow-tested."
+  }
+ },
+ "watchlist": [
+  "SPY",
+  "QQQ",
+  "IWM"
+ ],
+ "watchlist_note": "Instructor examples mostly SPY/QQQ/IWM. Add single names here.",
+ "options": {
+  "dte_min": 0,
+  "dte_max": 1,
+  "max_spread_pct": 15,
+  "max_otm_pct": 1.0,
+  "min_open_interest": 100,
+  "max_quote_age_s": 1800,
+  "index_tickers": [
+   "SPY",
+   "QQQ",
+   "IWM"
+  ],
+  "stock_dte_max": 7,
+  "_stock_expiry": "Single stocks use the nearest expiry within stock_dte_max days, because most list weeklies only (owner decision, 2026-12-15). Index ETFs keep 0-1 DTE. Positions still close the same day.",
+  "_provenance": "0-1 DTE follows instructor examples (SPY/QQQ/IWM); spread, OTM, OI and quote-age limits are experimental defaults",
+  "_candidate_rules": [
+   {
+    "rule": "after a long trigger candle, prefer 1DTE over 0DTE",
+    "status": "coded for forward paper: trigger candle (entry-to-stop) >= long_candle_pct of price picks 1DTE when one qualifies; threshold experimental",
+    "source": "trading education material (rules paraphrased)"
+   }
+  ],
+  "long_candle_pct": 0.25,
+  "max_oi_pct": 10,
+  "_max_oi_pct": "Liquidity: an order never takes more than this % of the contract's open interest (paper research sizing, 2026-12-15)."
+ },
+ "_execution_doc": "execution: 'paper' = eligible for Alpaca paper orders; 'shadow' = shadow-tested only. 2026-12-15: the owner's paper research direction moved sweep, retest and CHoCH to paper so they collect real paper evidence. Every strategy is also shadow-tested."
+}

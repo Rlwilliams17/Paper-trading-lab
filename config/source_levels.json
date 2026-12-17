@@ -1,0 +1,17 @@
+{
+  "_doc": "Optional levels from an outside source, one block per session date. Shown next to our own levels as context only; never triggers, targets, paper trades or proof.",
+  "sessions": {
+    "2026-01-05": {
+      "source": "example",
+      "levels": {
+        "SPY": [
+          {
+            "price": 600,
+            "kind": "support",
+            "note": "example only"
+          }
+        ]
+      }
+    }
+  }
+}

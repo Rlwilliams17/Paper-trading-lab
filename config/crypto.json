@@ -1,0 +1,51 @@
+{
+  "_doc": "Crypto trend paper experiment (Alpaca PAPER only). Separate from the options limits. Values here can only tighten the ceilings in itl/broker/guard.py (CRYPTO_CEILINGS). Approved by the owner 2026-12-13 (discovery auto-trade 2026-12-14); no orders are sent until repository variable CRYPTO_ENABLED is 'true'.",
+  "status": "approved by the owner 2026-12-13 (paper only)",
+  "trade": [
+    "BTC/USD",
+    "ETH/USD",
+    "SOL/USD",
+    "XRP/USD",
+    "LINK/USD"
+  ],
+  "watch": [
+    "LTC/USD",
+    "AVAX/USD"
+  ],
+  "why_these": "Large-cap coins with US spot ETFs from major issuers (BlackRock, Fidelity, Grayscale and others). No meme coins, no stablecoins.",
+  "limits": {
+    "bucket_usd": 1000.0,
+    "max_order_usd": 100.0,
+    "max_open_positions": 3,
+    "max_buys_per_day": 2,
+    "max_week_loss_usd": 100.0,
+    "stop_pct": 8.0
+  },
+  "trend": {
+    "fast_days": 20,
+    "slow_days": 50,
+    "breakout_days": 20,
+    "momentum_days": 30
+  },
+  "fills": {
+    "fee_pct": 0.25,
+    "limit_buffer_pct": 0.2,
+    "_doc": "Buy at the ask, sell at the bid, plus Alpaca's tier-1 taker fee as a conservative placeholder. Limit price = ask + buffer (buy) or bid - buffer (sell)."
+  },
+  "discovery": {
+    "auto_trade": true,
+    "min_dollar_vol": 2000,
+    "_doc": "The owner chose auto-trade 2026-12-14: every USD coin Alpaca trades is scanned each run; a coin off the core list can be bought when it is in a 20-day breakout, averages at least min_dollar_vol a day traded on Alpaca over 30 days, and is not a stablecoin, gold token or meme coin (guard.CRYPTO_BLOCKED). Same limits as the core list. Alpaca venue volume is small (BTC ~$300k a day), so this is a floor for realistic fills, not market-wide liquidity."
+  },
+  "hourly": {
+    "enabled": true,
+    "lookback_hours": 24,
+    "trend_hours": 48,
+    "volume_mult": 1.5,
+    "stop_pct": 2.0,
+    "target_pct": 4.0,
+    "start_hour_et": 16,
+    "end_hour_et": 3,
+    "_doc": "Hourly crypto breakout, evenings 4 PM-3 AM ET, chosen by the owner 2026-12-16 (paper only). Own $1,000 bucket and caps in guard.CRYPTO_HOURLY_CEILINGS ($100 a trade, 3 held, 6 buys a night, weekly pause at -$100). Values here can only tighten those. Everything held is sold on the first run from 3 AM ET. Ledger: state/crypto_hourly_ledger.jsonl. See itl/crypto/hourly.py."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "note": "Scheduled US releases that move the whole market. Copied from the official schedules; refresh each December. Times are Eastern.",
+  "sources": {
+    "fomc": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (read 2026-12-17)",
+    "cpi": "https://www.bls.gov/schedule/news_release/cpi.htm (read 2026-12-17)",
+    "jobs": "https://www.bls.gov/schedule/news_release/empSit.htm (read 2026-12-17)"
+  },
+  "valid_through": "2027-12-31",
+  "kinds": {
+    "fomc": {"name": "Fed rate decision", "time": "2:00 PM", "effect": "afternoon swings around 2:00 PM and the 2:30 PM press conference"},
+    "cpi": {"name": "CPI inflation report", "time": "8:30 AM", "effect": "big premarket gap and a jumpy open"},
+    "jobs": {"name": "Jobs report", "time": "8:30 AM", "effect": "big premarket gap and a jumpy open"}
+  },
+  "events": {
+    "fomc": ["2026-12-09", "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-10-27", "2027-11-17"],
+    "cpi": ["2026-12-10", "2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13", "2027-05-12", "2027-06-10", "2027-07-14", "2027-08-11", "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10"],
+    "jobs": ["2026-12-04", "2027-01-08", "2027-02-05", "2027-03-05", "2027-04-02", "2027-05-07", "2027-06-04", "2027-07-02", "2027-08-06", "2027-09-03", "2027-10-08", "2027-11-05", "2027-12-03"]
+  }
+}
