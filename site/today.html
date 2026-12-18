@@ -1,0 +1,39 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'><meta name='robots' content='noindex,nofollow'><title>Today · staart trading lab</title><link rel='preconnect' href='https://fonts.googleapis.com'><link rel='preconnect' href='https://fonts.gstatic.com' crossorigin><link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap'><style>
+:root{--bg:#FAF6EF;--card:#FFFFFF;--sage:#CFE3DC;--line:#CFE3DC;--ink:#1F2A44;--mute:#56607A;--acc:#1F8A84;--coral:#F2785C;--up:#17734A;--down:#B42318;--warn:#8A5A00;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141B2D;--card:#1F2A44;--sage:#2E4A52;--line:#2F3D5E;--ink:#FAF6EF;--mute:#B7C0D0;--acc:#5CC6BE;--coral:#F2785C;--up:#5CD39A;--down:#FF8A80;--warn:#F2C46B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141B2D;--card:#1F2A44;--sage:#2E4A52;--line:#2F3D5E;--ink:#FAF6EF;--mute:#B7C0D0;--acc:#5CC6BE;--coral:#F2785C;--up:#5CD39A;--down:#FF8A80;--warn:#F2C46B;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+h1,h2,.v,.brand{font-family:"Space Grotesk",Inter,-apple-system,sans-serif;font-weight:700;letter-spacing:-.01em}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));z-index:2}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.brand{font-size:15px;color:var(--acc);text-transform:lowercase;margin-bottom:2px}.brand b{color:var(--coral)}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:28px 0 10px}.sub{color:var(--mute);font-size:13px}
+main{max-width:1100px;margin:0 auto;padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.grid>*{min-width:0}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.k{color:var(--mute);font-size:13px}.v{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:var(--bg);margin:2px 4px 2px 0}
+.q{color:var(--up);border-color:var(--up)}.r{color:var(--warn);border-color:var(--warn)}.bad{color:var(--down);border-color:var(--down)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+th{color:var(--mute);font-weight:600}.scroll{overflow-x:auto}
+a{color:var(--acc)}
+ul{margin:6px 0 0 18px;padding:0}li{margin:2px 0}
+nav{display:flex;gap:8px;overflow-x:auto;margin-top:10px}nav a{color:var(--ink);text-decoration:none;padding:8px 14px;border:1px solid var(--line);background:var(--card);border-radius:999px;white-space:nowrap;font-size:14px;font-weight:500}
+nav a.on{background:var(--coral);border-color:var(--coral);color:#1F2A44}
+.glance{margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:var(--sage);color:var(--ink);font-size:15px}
+details.fold{margin:12px 0}details.fold>summary{cursor:pointer;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600;list-style:none}
+details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::after{content:" +";color:var(--acc)}details.fold[open]>summary::after{content:" -"}
+details.fold>.card,details.fold>.grid{margin-top:10px}
+@media (max-width:640px){
+ header{position:static}nav{flex-wrap:wrap;overflow:visible}nav a{padding:7px 12px;font-size:13px}
+ h1{font-size:20px}.v{font-size:19px}.grid{grid-template-columns:1fr}
+ .scroll table,.scroll tbody,.scroll tr,.scroll td{display:block;width:100%}
+ .scroll tr:first-child{display:none}
+ .scroll tr{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--bg)}
+ .scroll td{border:0;padding:3px 0;display:flex;gap:10px;justify-content:space-between;text-align:right}
+ .scroll td::before{content:attr(data-label);color:var(--mute);font-weight:600;text-align:left;flex:0 0 40%}
+ .scroll td:not([data-label])::before,.scroll td[data-label=""]::before{content:none}
+}
+.note{border-left:3px solid var(--acc);padding:10px 14px;background:var(--card);border-radius:8px;color:var(--mute);font-size:14px}
+</style></head><body><header><div class='brand'>staart<b>.</b> trading lab</div><h1>Today</h1><div class='sub'>Built Thu Dec 17, 7:46 PM ET · research and paper only · pretend money</div><nav><a href='/'>Summaries</a><a href='/today.html' class=on>Today</a><a href='/picks.html'>Picks</a><a href='/me.html'>Me</a><a href='/paper.html'>Paper</a><a href='/crypto.html'>Crypto</a><a href='/learn.html'>Learn</a><a href='/review.html'>Review</a><a href='/settings.html'>Settings</a></nav></header><main><div class='glance'><b>What this page shows:</b> The plan for each ticker before the open, then every setup the scanner found in the latest session. Green tags mean a setup passed every rule; amber means it was spotted but filtered out.</div><h2 id=today>Setups that passed every rule, </h2><div class='grid'><div class='card'><div class='k'>Setups</div><div class='v'>None</div><div class='sub'>No trade is a valid outcome.</div></div></div></main></body></html>
